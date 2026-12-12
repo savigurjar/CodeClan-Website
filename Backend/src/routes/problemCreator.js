@@ -13,7 +13,8 @@ problemRouter.delete("/delete/:id", adminMiddleware, deleteProblem)
 
 // // fetch
 problemRouter.get("/getProblemById/:id", userMiddleware, getProblemById)
-problemRouter.get("/getAllProblem", userMiddleware, getAllProblem)
+// problemRouter.get("/getAllProblem", userMiddleware, getAllProblem)
+problemRouter.get("/getAllProblem", getAllProblem)
 // // problemSolved
 problemRouter.get("/ProblemSolvedByUser",userMiddleware, solvedProblemByUser)
 problemRouter.get("/submittedProblem/:id",userMiddleware,submittedProblem)
