@@ -294,9 +294,9 @@ import Animate from "./animate";
 import AppLayout from "./Components/AppLayout";
 import { MessagesSquare } from "lucide-react";
 import AdminAllUsers from "./Components/Admin/AdminAllUsers";
-import ChatRoom from "./pages/NavLinks/ChatRoom";
+
 import { Shield } from "lucide-react";
-import ChatRoomAdmin from "./pages/NavLinks/ChatRoomAdmin";
+
 
 // ✅ Login-required wrapper — defined at module scope so React doesn't remount
 // the subtree on every App re-render.
@@ -464,31 +464,8 @@ function App() {
           )
         }
       />
-      {/* <Route
-        path="/connect"
-        element={
-          isAuthenticated && user?.role === "admin" ? (
-            <ChatRoom />
-          ) : (
-            <Navigate to="/" replace />
-          )
-        }
-      /> */}
-
-      <Route
-        path="/connect"
-        element={
-          isAuthenticated ? (
-            user?.role === "admin" ? (
-              <ChatRoom />
-            ) : (
-              <ChatRoomAdmin />
-            )
-          ) : (
-            <Navigate to="/" replace />
-          )
-        }
-      />
+     
+    
 
       {/* DISCUSS (BLOGS) */}
       <Route path="/discuss" element={<DiscussList />} />
