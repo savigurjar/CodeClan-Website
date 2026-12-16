@@ -298,85 +298,6 @@ const changePassword = async (req, res) => {
 // };
 
 
-const forgotPassword = async (req, res) => {
-  try {
-    const { emailId } = req.body;
-
-    const user = await User.findOne({ emailId });
-
-    if (!user) {
-      return res.status(200).json({
-        message: "If email exists, reset link sent"
-      });
-    }
-
-    const resetToken = crypto.randomBytes(32).toString("hex");
-
-    user.resetPasswordToken = crypto
-      .createHash("sha256")
-      .update(resetToken)
-      .digest("hex");
-
-    user.resetPasswordExpire = new Date(Date.now() + 10 * 60 * 1000);
-
-    await user.save();
-
-    const resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
-
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-      connectionTimeout: 15000,
-      greetingTimeout: 15000,
-      socketTimeout: 20000,
-    });
-
-    await transporter.sendMail({
-      from: `"CodeClan" <${process.env.EMAIL_USER}>`,
-      to: emailId,
-      subject: "Password Reset Request",
-      html: `
-        <h2>Password Reset Request</h2>
-        <p>You requested a password reset.</p>
-        <a href="${resetURL}"
-           style="background:#2563eb;color:white;padding:12px 20px;text-decoration:none;border-radius:5px;">
-           Reset Password
-        </a>
-        <p>This link expires in 10 minutes.</p>
-        <p>If you did not request this, ignore this email.</p>
-      `,
-    });
-
-    return res.status(200).json({
-      message: "Reset link sent to your email"
-    });
-
-  } catch (err) {
-  console.error("Forgot Password Error:", {
-    message: err.message,
-    code: err.code,
-    command: err.command,
-    response: err.response,
-  });
-
-  return res.status(500).json({
-    message: err.message,
-    code: err.code,
-  });
-}
-}
-
-
-
-// const { Resend } = require("resend");
-
-// const resend = new Resend(process.env.RESEND_API_KEY);
-
 // const forgotPassword = async (req, res) => {
 //   try {
 //     const { emailId } = req.body;
@@ -400,41 +321,139 @@ const forgotPassword = async (req, res) => {
 
 //     await user.save();
 
-//     const resetURL = `${
-//       process.env.FRONTEND_URL || "http://localhost:5173"
-//     }/reset-password/${resetToken}`;
+//     const resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
 
-//     const { data, error } = await resend.emails.send({
-//       from: process.env.EMAIL_FROM,
+//     const transporter = nodemailer.createTransport({
+//       host: "smtp.gmail.com",
+//       port: 587,
+//       secure: false,
+//       auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS,
+//       },
+//       connectionTimeout: 15000,
+//       greetingTimeout: 15000,
+//       socketTimeout: 20000,
+//     });
+
+//     await transporter.sendMail({
+//       from: `"CodeClan" <${process.env.EMAIL_USER}>`,
 //       to: emailId,
 //       subject: "Password Reset Request",
 //       html: `
-//         <p>You requested a password reset</p>
-//         <p>Click below to reset your password:</p>
-//         <a href="${resetURL}">Reset Password</a>
-//         <p>This link will expire in 10 minutes.</p>
+//         <h2>Password Reset Request</h2>
+//         <p>You requested a password reset.</p>
+//         <a href="${resetURL}"
+//            style="background:#2563eb;color:white;padding:12px 20px;text-decoration:none;border-radius:5px;">
+//            Reset Password
+//         </a>
+//         <p>This link expires in 10 minutes.</p>
+//         <p>If you did not request this, ignore this email.</p>
 //       `,
 //     });
 
-//     if (error) {
-//       console.error("Resend Error:", error);
-//       return res.status(400).json({
-//         message: "Unable to send reset email"
-//       });
-//     }
-
-//     res.status(200).json({
+//     return res.status(200).json({
 //       message: "Reset link sent to your email"
 //     });
 
 //   } catch (err) {
-//     console.error("Forgot Password Error:", err);
+//   console.error("Forgot Password Error:", {
+//     message: err.message,
+//     code: err.code,
+//     command: err.command,
+//     response: err.response,
+//   });
 
-//     res.status(400).json({
-//       message: err.message
-//     });
-//   }
-// };
+//   return res.status(500).json({
+//     message: err.message,
+//     code: err.code,
+//   });
+// }
+// }
+
+
+
+
+
+const { Resend } = require("resend");
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+const forgotPassword = async (req, res) => {
+  try {
+    const { emailId } = req.body;
+
+    const user = await User.findOne({ emailId });
+
+    if (!user) {
+      return res.status(200).json({
+        message: "If email exists, reset link sent"
+      });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    user.resetPasswordToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    user.resetPasswordExpire = new Date(
+      Date.now() + 10 * 60 * 1000
+    );
+
+    await user.save();
+
+    const resetURL =
+      `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+    const { data, error } = await resend.emails.send({
+       from: `"CodeClan" <${process.env.EMAIL_USER}>`,
+      to: [emailId],
+      subject: "Password Reset Request",
+      html: `
+        <div style="font-family:Arial;padding:20px;">
+          <h2>Password Reset Request</h2>
+
+          <p>You requested a password reset.</p>
+
+          <a href="${resetURL}"
+             style="background:#2563eb;color:white;
+             padding:12px 20px;text-decoration:none;
+             border-radius:5px;">
+             Reset Password
+          </a>
+
+          <p>This link expires in 10 minutes.</p>
+
+          <p>If you did not request this, ignore this email.</p>
+        </div>
+      `
+    });
+
+    if (error) {
+      console.error("Resend Error:", error);
+
+      return res.status(500).json({
+        message: "Unable to send reset email"
+      });
+    }
+
+    console.log("Reset email sent:", data);
+
+    return res.status(200).json({
+      message: "Reset link sent to your email"
+    });
+
+  } catch (err) {
+    console.error("Forgot Password Error:", err);
+
+    return res.status(500).json({
+      message: "Unable to send reset email"
+    });
+  }
+};
+
 
 const resetPassword = async (req, res) => {
   try {
