@@ -26,9 +26,22 @@ const ForgotPassword = () => {
     return () => dispatch(clearError());
   }, [dispatch]);
 
-  const onSubmit = (data) => {
-    dispatch(forgotPassword(data)); // calls backend
-  };
+  // const onSubmit = (data) => {
+  //   dispatch(forgotPassword(data)); // calls backend
+  // };
+
+  const onSubmit = async (data) => {
+  console.log("FORM SUBMITTED:", data);
+
+  try {
+    const result = await dispatch(forgotPassword(data)).unwrap();
+    console.log("SUCCESS:", result);
+    alert("Reset request successful: " + result);
+  } catch (error) {
+    console.error("FORGOT PASSWORD ERROR:", error);
+    alert("Reset request failed: " + error);
+  }
+};
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-black via-gray-900 to-purple-950">
