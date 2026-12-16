@@ -20,7 +20,7 @@ contestRouter.put("/update/:id", adminMiddleware, updateContest);
 contestRouter.delete("/delete/:id", adminMiddleware, deleteContest);
 
 // User routes
-contestRouter.get("/getAllContests", userMiddleware, getAllContests);
+contestRouter.get("/getAllContests",  getAllContests);
 contestRouter.get("/getContest/:id", userMiddleware, getContestById);
 contestRouter.post("/register/:id", userMiddleware, registerForContest);
 contestRouter.post("/submit/:contestId/:problemId", userMiddleware, submitContestProblem);
