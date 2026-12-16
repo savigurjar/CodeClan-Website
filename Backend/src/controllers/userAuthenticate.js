@@ -357,13 +357,19 @@ const forgotPassword = async (req, res) => {
     });
 
   } catch (err) {
-    console.error("Forgot Password Error:", err);
+  console.error("Forgot Password Error:", {
+    message: err.message,
+    code: err.code,
+    command: err.command,
+    response: err.response,
+  });
 
-    return res.status(500).json({
-      message: "Unable to send reset email. Please try again."
-    });
-  }
-};
+  return res.status(500).json({
+    message: err.message,
+    code: err.code,
+  });
+}
+}
 
 
 
