@@ -244,6 +244,60 @@ const changePassword = async (req, res) => {
   }
 };
 
+// const forgotPassword = async (req, res) => {
+//   try {
+//     const { emailId } = req.body;
+
+//     const user = await User.findOne({ emailId });
+
+//     if (!user) {
+//       return res.status(200).json({ message: "If email exists, reset link sent" });
+//     }
+
+//     const resetToken = crypto.randomBytes(32).toString("hex");
+//     user.resetPasswordToken = crypto
+//       .createHash("sha256")
+//       .update(resetToken)
+//       .digest("hex");
+//     user.resetPasswordExpire = new Date(Date.now() + 10 * 60 * 1000);
+//     await user.save();
+
+//     const resetURL = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password/${resetToken}`;
+
+//     const transporter = nodemailer.createTransport({
+//       host: "smtp.gmail.com",
+//       // port: 465,
+//       port: 587,
+//       secure: true,
+//       auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS,
+//       },
+//     });
+
+//     const mailOptions = {
+//       from: `"CodeClan" <${process.env.EMAIL_USER}>`,
+//       to: emailId,
+//       subject: "Password Reset Request",
+//       html: `
+//         <p>You requested a password reset</p>
+//         <p>Click below to reset your password:</p>
+//         <a href="${resetURL}">Reset Password</a>
+//         <p>This link will expire in 10 minutes.</p>
+//       `,
+//     };
+
+//     await transporter.sendMail(mailOptions);
+
+//     res.status(200).json({ message: "Reset link sent to your email" });
+
+//   } catch (err) {
+//     console.error("Forgot Password Error:", err);
+//     res.status(400).json({ message: err.message });
+//   }
+// };
+
+
 const forgotPassword = async (req, res) => {
   try {
     const { emailId } = req.body;
@@ -251,51 +305,66 @@ const forgotPassword = async (req, res) => {
     const user = await User.findOne({ emailId });
 
     if (!user) {
-      return res.status(200).json({ message: "If email exists, reset link sent" });
+      return res.status(200).json({
+        message: "If email exists, reset link sent"
+      });
     }
 
     const resetToken = crypto.randomBytes(32).toString("hex");
+
     user.resetPasswordToken = crypto
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
+
     user.resetPasswordExpire = new Date(Date.now() + 10 * 60 * 1000);
+
     await user.save();
 
-    const resetURL = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password/${resetToken}`;
+    const resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
 
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
-      // port: 465,
       port: 587,
-      secure: true,
+      secure: false,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 20000,
     });
 
-    const mailOptions = {
+    await transporter.sendMail({
       from: `"CodeClan" <${process.env.EMAIL_USER}>`,
       to: emailId,
       subject: "Password Reset Request",
       html: `
-        <p>You requested a password reset</p>
-        <p>Click below to reset your password:</p>
-        <a href="${resetURL}">Reset Password</a>
-        <p>This link will expire in 10 minutes.</p>
+        <h2>Password Reset Request</h2>
+        <p>You requested a password reset.</p>
+        <a href="${resetURL}"
+           style="background:#2563eb;color:white;padding:12px 20px;text-decoration:none;border-radius:5px;">
+           Reset Password
+        </a>
+        <p>This link expires in 10 minutes.</p>
+        <p>If you did not request this, ignore this email.</p>
       `,
-    };
+    });
 
-    await transporter.sendMail(mailOptions);
-
-    res.status(200).json({ message: "Reset link sent to your email" });
+    return res.status(200).json({
+      message: "Reset link sent to your email"
+    });
 
   } catch (err) {
     console.error("Forgot Password Error:", err);
-    res.status(400).json({ message: err.message });
+
+    return res.status(500).json({
+      message: "Unable to send reset email. Please try again."
+    });
   }
 };
+
 
 
 // const { Resend } = require("resend");
