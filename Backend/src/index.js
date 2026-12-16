@@ -176,16 +176,39 @@ app.use((err, req, res, next) => {
 });
 
 // Init DB + Redis + start
+// const initializeConnection = async () => {
+//   try {
+//     await Promise.all([main(), redisClient.connect()]);
+//     console.log("Connected to DB and Redis");
+
+//     app.listen(process.env.PORT || 5000, () => {
+//       console.log(`Server listening on port ${process.env.PORT || 5000}`);
+//     });
+//   } catch (err) {
+//     console.log("Error Occurred:", err);
+//   }
+// };
+
+// initializeConnection();
 const initializeConnection = async () => {
   try {
-    await Promise.all([main(), redisClient.connect()]);
-    console.log("Connected to DB and Redis");
+    await main();
+    console.log("MongoDB connected");
 
-    app.listen(process.env.PORT || 5000, () => {
-      console.log(`Server listening on port ${process.env.PORT || 5000}`);
+    try {
+      await redisClient.connect();
+      console.log("Redis connected");
+    } catch (redisError) {
+      console.error("Redis connection failed:", redisError.message);
+    }
+
+    app.listen(process.env.PORT || 3000, () => {
+      console.log("Server listening on port", process.env.PORT || 3000);
     });
+
   } catch (err) {
-    console.log("Error Occurred:", err);
+    console.error("Database connection failed:", err);
+    process.exit(1);
   }
 };
 
