@@ -266,7 +266,8 @@ const forgotPassword = async (req, res) => {
 
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
-      port: 465,
+      // port: 465,
+      port: 587,
       secure: true,
       auth: {
         user: process.env.EMAIL_USER,
@@ -295,6 +296,70 @@ const forgotPassword = async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 };
+
+
+// const { Resend } = require("resend");
+
+// const resend = new Resend(process.env.RESEND_API_KEY);
+
+// const forgotPassword = async (req, res) => {
+//   try {
+//     const { emailId } = req.body;
+
+//     const user = await User.findOne({ emailId });
+
+//     if (!user) {
+//       return res.status(200).json({
+//         message: "If email exists, reset link sent"
+//       });
+//     }
+
+//     const resetToken = crypto.randomBytes(32).toString("hex");
+
+//     user.resetPasswordToken = crypto
+//       .createHash("sha256")
+//       .update(resetToken)
+//       .digest("hex");
+
+//     user.resetPasswordExpire = new Date(Date.now() + 10 * 60 * 1000);
+
+//     await user.save();
+
+//     const resetURL = `${
+//       process.env.FRONTEND_URL || "http://localhost:5173"
+//     }/reset-password/${resetToken}`;
+
+//     const { data, error } = await resend.emails.send({
+//       from: process.env.EMAIL_FROM,
+//       to: emailId,
+//       subject: "Password Reset Request",
+//       html: `
+//         <p>You requested a password reset</p>
+//         <p>Click below to reset your password:</p>
+//         <a href="${resetURL}">Reset Password</a>
+//         <p>This link will expire in 10 minutes.</p>
+//       `,
+//     });
+
+//     if (error) {
+//       console.error("Resend Error:", error);
+//       return res.status(400).json({
+//         message: "Unable to send reset email"
+//       });
+//     }
+
+//     res.status(200).json({
+//       message: "Reset link sent to your email"
+//     });
+
+//   } catch (err) {
+//     console.error("Forgot Password Error:", err);
+
+//     res.status(400).json({
+//       message: err.message
+//     });
+//   }
+// };
 
 const resetPassword = async (req, res) => {
   try {
